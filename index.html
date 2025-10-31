@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Belanjawan & Kuiz Ilmu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6B9D;
+            --accent: #6BFFB8;
+            --background: #ffffff;
+            --text: #333333;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, 
+                #ffd6e7 0%, 
+                #d6f0ff 25%, 
+                #d6fffc 50%, 
+                #fff9d6 75%, 
+                #e8d6ff 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .budget-card {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .budget-card::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 60px;
+            height: 60px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,20 C60,10 80,15 80,30 C80,45 70,50 60,45 C65,55 75,60 70,70 C65,80 50,85 40,80 C30,85 15,80 10,70 C5,60 15,55 20,45 C10,50 0,45 0,30 C0,15 20,10 30,20 C35,15 45,15 50,20 Z" fill="%23FF6B9D"/><circle cx="35" cy="30" r="5" fill="white"/><circle cx="65" cy="30" r="5" fill="white"/><circle cx="35" cy="30" r="2" fill="black"/><circle cx="65" cy="30" r="2" fill="black"/><path d="M45,45 Q50,55 55,45" stroke="black" stroke-width="2" fill="none"/></svg>') no-repeat;
+            background-size: contain;
+            opacity: 0.7;
+            z-index: 1;
+        }
+        
+        .actions-card {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .stats-card {
+            flex: 100%;
+            min-width: 300px;
+        }
+        
+        .quiz-card {
+            flex: 100%;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .history-card {
+            flex: 100%;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            font-size: 1.8rem;
+        }
+        
+        .budget-display {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(108, 99, 255, 0.1);
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .budget-item {
+            text-align: center;
+        }
+        
+        .budget-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .budget-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .income {
+            color: #2ecc71;
+        }
+        
+        .expenses {
+            color: #e74c3c;
+        }
+        
+        .balance {
+            color: var(--primary);
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .transactions {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            border-left: 4px solid;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .transaction-income {
+            border-left-color: #2ecc71;
+        }
+        
+        .transaction-expense {
+            border-left-color: #e74c3c;
+        }
+        
+        .transaction-desc {
+            flex: 1;
+        }
+        
+        .transaction-amount {
+            font-weight: bold;
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s ease;
+            position: relative;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #ddd;
+            color: #666;
+        }
+        
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+        
+        .element-1 {
+            width: 100px;
+            height: 100px;
+            background: var(--primary);
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .element-2 {
+            width: 150px;
+            height: 150px;
+            background: var(--secondary);
+            top: 60%;
+            left: 80%;
+            animation-delay: -5s;
+        }
+        
+        .element-3 {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            top: 80%;
+            left: 10%;
+            animation-delay: -10s;
+        }
+        
+        .element-4 {
+            width: 120px;
+            height: 120px;
+            background: #FFD166;
+            top: 20%;
+            right: 5%;
+            animation-delay: -3s;
+        }
+        
+        .element-5 {
+            width: 90px;
+            height: 90px;
+            background: #06D6A0;
+            bottom: 15%;
+            right: 15%;
+            animation-delay: -7s;
+        }
+        
+        @keyframes float { 
+            0% { transform: translate(0, 0) rotate(0deg); } 
+            25% { transform: translate(20px, 20px) rotate(90deg); } 
+            50% { transform: translate(0, 40px) rotate(180deg); } 
+            75% { transform: translate(-20px, 20px) rotate(270deg); } 
+            100% { transform: translate(0, 0) rotate(360deg); } 
+        } 
+        
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        } 
+        
+        @keyframes modalFadeIn { 
+            from { opacity: 0; transform: scale(0.9); } 
+            to { opacity: 1; transform: scale(1); } 
+        } 
+        
+        .game-info { 
+            margin-top: 30px; 
+            text-align: center; 
+            color: #666; 
+            font-size: 0.9rem; 
+            background: rgba(255, 255, 255, 0.7); 
+            padding: 15px; 
+            border-radius: 12px; 
+        } 
+        
+        /* Quiz Styles */
+        .quiz-container {
+            margin-top: 20px;
+        }
+        
+        .quiz-question {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .quiz-option {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quiz-option:hover {
+            background: #f0f0f0;
+        }
+        
+        .quiz-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .quiz-option.correct {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+        
+        .quiz-option.incorrect {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+        
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .quiz-score {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .correct-feedback {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .incorrect-feedback {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* History Styles */
+        .history-container {
+            margin-top: 20px;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .history-date {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .history-score {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .history-questions {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .history-question {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .history-correct {
+            color: #2ecc71;
+        }
+        
+        .history-incorrect {
+            color: #e74c3c;
+        }
+        
+        .no-history {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) { 
+            .game-container { flex-direction: column; } 
+            .action-buttons { grid-template-columns: 1fr; } 
+            h1 { font-size: 2.2rem; } 
+            .quiz-options { grid-template-columns: 1fr; }
+        } 
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-element element-1"></div>
+        <div class="floating-element element-2"></div>
+        <div class="floating-element element-3"></div>
+        <div class="floating-element element-4"></div>
+        <div class="floating-element element-5"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Aplikasi Belanjawan & Kuiz Ilmu</h1>
+            <p class="subtitle">Urus belanjawan anda dengan mudah dan berkesan</p>
+        </header>
+
+        <div class="game-container">
+            <div class="card budget-card">
+                <h2 class="card-title"> <i>💰</i> Gambaran Belanjawan </h2>
+                <div class="budget-display">
+                    <div class="budget-item">
+                        <div class="budget-label">Pendapatan</div>
+                        <div class="budget-value income" id="income-total">RM0</div>
+                    </div>
+                    <div class="budget-item">
+                        <div class="budget-label">Perbelanjaan</div>
+                        <div class="budget-value expenses" id="expenses-total">RM0</div>
+                    </div>
+                    <div class="budget-item">
+                        <div class="budget-label">Baki Semasa</div>
+                        <div class="budget-value balance" id="balance-total">RM0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card actions-card">
+                <h2 class="card-title"> <i>🚀</i> Tindakan & Latihan </h2>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="add-income-btn">
+                        <i>+</i> Tambah Pendapatan
+                    </button>
+                    <button class="btn btn-secondary" id="add-expense-btn">
+                        <i>-</i> Tambah Perbelanjaan
+                    </button>
+                    <button class="btn btn-primary" id="start-quiz-btn">
+                        <i>🧠</i> Jawab Kuiz
+                    </button> 
+                    <button class="btn btn-outline" id="view-history-btn">
+                        <i>📋</i> Lihat Sejarah
+                    </button>
+                </div>
+                
+                <h3 class="card-title" style="font-size: 1.2rem;"> <i>📜</i> Sejarah Transaksi </h3>
+                <div class="transactions" id="transactions-list">
+                    <p style="text-align: center; color: #999;">Tiada transaksi lagi.</p>
+                </div>
+                <div style="text-align: right; margin-top: 15px;">
+                    <button class="btn btn-outline" id="generate-report-btn">
+                        Jana Laporan Kewangan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card stats-card">
+            <h2 class="card-title"> <i>📊</i> Statistik & Kemajuan </h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Bilangan Transaksi</div>
+                    <div class="stat-value" id="transaction-count">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Purata Perbelanjaan</div>
+                    <div class="stat-value" id="average-expense">RM0.00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Kategori Paling Banyak</div>
+                    <div class="stat-value" id="top-category">N/A</div>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span>Objektif: Capai RM5,000 Baki</span>
+                    <span id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quiz Section -->
+        <div class="card quiz-card" id="quiz-section" style="display: none;">
+            <h2 class="card-title"> <i>🧠</i> Ujian Ilmu Belanjawan </h2>
+            <div class="quiz-container">
+                <div id="quiz-questions">
+                    <p>Klik "Jawab Kuiz" di menu utama untuk mula.</p>
+                </div>
+                <div class="quiz-controls">
+                    <button class="btn btn-outline" id="quiz-prev-btn">Soalan Sebelum</button>
+                    <button class="btn btn-primary" id="quiz-next-btn">Soalan Seterus</button>
+                </div>
+                <div class="quiz-score" id="quiz-score">
+                    Skor: 0/10
+                </div>
+                <div class="quiz-feedback hidden" id="quiz-results">
+                    <h3>Keputusan Kuiz</h3>
+                    <p id="quiz-marks"></p>
+                    <button class="btn btn-primary" onclick="startNewQuiz()">Cuba Lagi</button>
+                    <button class="btn btn-outline" onclick="showSection('actions')">Kembali ke Rekod Akaun</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Section -->
+        <div class="card history-card" id="history-section" style="display: none;">
+            <h2 class="card-title"> <i>📋</i> Sejarah Permainan </h2>
+            <div class="history-container" id="history-container">
+                <!-- History items will be dynamically added here -->
+            </div>
+        </div>
+        
+        <div class="game-info">
+            Perakaunan asas: Pendapatan (+) meningkatkan baki, Perbelanjaan (-) mengurangkan baki.
+        </div>
+    </div>
+
+    <div id="income-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Tambah Pendapatan</h2>
+            <div class="form-group">
+                <label for="income-description">Penerangan</label>
+                <input type="text" id="income-description" placeholder="Contoh: Gaji Bulanan">
+            </div>
+            <div class="form-group">
+                <label for="income-amount">Jumlah (RM)</label>
+                <input type="number" id="income-amount" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="income-category">Kategori</label>
+                <select id="income-category">
+                    <option value="Gaji">Gaji</option>
+                    <option value="Pelaburan">Pelaburan</option>
+                    <option value="Hadiah">Hadiah</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" id="close-income-modal-btn">Batal</button>
+                <button class="btn btn-primary" id="save-income-btn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="expense-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Tambah Perbelanjaan</h2>
+            <div class="form-group">
+                <label for="expense-description">Penerangan</label>
+                <input type="text" id="expense-description" placeholder="Contoh: Bayaran Bil Elektrik">
+            </div>
+            <div class="form-group">
+                <label for="expense-amount">Jumlah (RM)</label>
+                <input type="number" id="expense-amount" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="expense-category">Kategori</label>
+                <select id="expense-category">
+                    <option value="Makanan">Makanan</option>
+                    <option value="Pengangkutan">Pengangkutan</option>
+                    <option value="Utiliti">Utiliti</option>
+                    <option value="Hiburan">Hiburan</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" id="close-expense-modal-btn">Batal</button>
+                <button class="btn btn-secondary" id="save-expense-btn">Simpan</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="report-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Laporan Kewangan</h2>
+            <div id="report-content" style="white-space: pre-wrap; font-family: monospace; font-size: 0.9rem; background: #f4f4f4; padding: 15px; border-radius: 8px;">
+                </div>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" id="close-report-btn">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game initialization and core functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the game
+            initGame();
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Game State
+        let gameState = {
+            balance: 1000,
+            income: 0,
+            expenses: 0,
+            transactions: [],
+            expenseCategories: {},
+            quizHistory: []
+        };
+
+        const TARGET_BALANCE = 5000;
+
+        // DOM Elements
+        const incomeTotalEl = document.getElementById('income-total');
+        const expensesTotalEl = document.getElementById('expenses-total');
+        const balanceTotalEl = document.getElementById('balance-total');
+        const transactionsListEl = document.getElementById('transactions-list');
+        const transactionCountEl = document.getElementById('transaction-count');
+        const averageExpenseEl = document.getElementById('average-expense');
+        const topCategoryEl = document.getElementById('top-category');
+        const progressFillEl = document.getElementById('progress-fill');
+        const progressPercentageEl = document.getElementById('progress-percentage');
+
+        const incomeModal = document.getElementById('income-modal');
+        const expenseModal = document.getElementById('expense-modal');
+        const reportModal = document.getElementById('report-modal');
+        const quizSection = document.getElementById('quiz-section');
+        const historySection = document.getElementById('history-section');
+        const historyContainer = document.getElementById('history-container');
+
+        const incomeDescriptionEl = document.getElementById('income-description');
+        const incomeAmountEl = document.getElementById('income-amount');
+        const incomeCategoryEl = document.getElementById('income-category');
+        const expenseDescriptionEl = document.getElementById('expense-description');
+        const expenseAmountEl = document.getElementById('expense-amount');
+        const expenseCategoryEl = document.getElementById('expense-category');
+        const reportContentEl = document.getElementById('report-content');
+
+        // --- Core Functions ---
+
+        function initGame() {
+            // Load saved state from localStorage
+            const savedState = localStorage.getItem('budgetGameState');
+            if (savedState) {
+                gameState = JSON.parse(savedState);
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            incomeTotalEl.textContent = `RM${gameState.income.toFixed(2)}`;
+            expensesTotalEl.textContent = `RM${gameState.expenses.toFixed(2)}`;
+            balanceTotalEl.textContent = `RM${gameState.balance.toFixed(2)}`;
+            
+            // Stats Update
+            transactionCountEl.textContent = gameState.transactions.length;
+            
+            const avgExp = gameState.expenses > 0 ? gameState.expenses / gameState.transactions.filter(t => t.type === 'expense').length : 0;
+            averageExpenseEl.textContent = `RM${avgExp.toFixed(2)}`;
+
+            let topCategory = 'N/A';
+            let maxAmount = 0;
+            for (const cat in gameState.expenseCategories) {
+                if (gameState.expenseCategories[cat] > maxAmount) {
+                    maxAmount = gameState.expenseCategories[cat];
+                    topCategory = cat;
+                }
+            }
+            topCategoryEl.textContent = topCategory;
+            
+            // Progress Bar
+            const progress = Math.min((gameState.balance / TARGET_BALANCE) * 100, 100);
+            progressFillEl.style.width = `${progress}%`;
+            progressPercentageEl.textContent = `${progress.toFixed(0)}%`;
+            
+            // Save state to localStorage
+            localStorage.setItem('budgetGameState', JSON.stringify(gameState));
+        }
+
+        function addTransactionToHistory(type, amount, description, category) {
+            const transactionItem = document.createElement('div');
+            const sign = type === 'income' ? '+' : '-';
+            const colorClass = type === 'income' ? 'transaction-income' : 'transaction-expense';
+
+            transactionItem.classList.add('transaction-item', colorClass);
+            transactionItem.innerHTML = `
+                <div class="transaction-desc">
+                    <span style="font-weight: 500;">${description}</span><br>
+                    <span style="font-size: 0.8rem; color: #666;">Kategori: ${category}</span>
+                </div>
+                <div class="transaction-amount" style="color: ${type === 'income' ? '#2ecc71' : '#e74c3c'};">
+                    ${sign}RM${amount.toFixed(2)}
+                </div>
+            `;
+            
+            // Add to the top of the list
+            if (transactionsListEl.querySelector('p')) {
+                 transactionsListEl.innerHTML = ''; // Clear initial "Tiada transaksi lagi."
+            }
+            transactionsListEl.prepend(transactionItem);
+            
+            gameState.transactions.push({ type, amount, description, category, timestamp: new Date() });
+            
+            if (type === 'expense') {
+                gameState.expenseCategories[category] = (gameState.expenseCategories[category] || 0) + amount;
+            }
+        }
+
+        function addIncome(amount, description, category) {
+            gameState.balance += amount;
+            gameState.income += amount;
+            addTransactionToHistory('income', amount, description, category);
+            updateDisplay();
+        }
+
+        function addExpense(amount, description, category) {
+            gameState.balance -= amount;
+            gameState.expenses += amount;
+            addTransactionToHistory('expense', amount, description, category);
+            updateDisplay();
+        }
+        
+        function generateReport() {
+            let report = "LAPORAN KEWANGAN - RINGKASAN\n\n";
+            report += "--------------------------------------\n";
+            report += `Baki Permulaan: RM1000.00\n`;
+            report += `\n`;
+            report += `Jumlah Pendapatan: RM${gameState.income.toFixed(2)}\n`;
+            report += `Jumlah Perbelanjaan: RM${gameState.expenses.toFixed(2)}\n`;
+            report += "--------------------------------------\n";
+            report += `Baki Akhir: RM${gameState.balance.toFixed(2)}\n`;
+            report += `\n`;
+            report += `Bilangan Transaksi: ${gameState.transactions.length}\n`;
+            report += `\n`;
+            report += "Analisis Perbelanjaan Mengikut Kategori:\n";
+            for (const cat in gameState.expenseCategories) {
+                const total = gameState.expenseCategories[cat];
+                const percentage = (total / gameState.expenses) * 100 || 0;
+                report += `  - ${cat.padEnd(15)}: RM${total.toFixed(2).padEnd(8)} (${percentage.toFixed(1)}%)\n`;
+            }
+            report += "--------------------------------------";
+            
+            reportContentEl.textContent = report;
+            reportModal.style.display = 'flex';
+        }
+
+        // --- Quiz Logic ---
+
+        // Quiz questions (100 questions)
+        const quizQuestions = [
+            { item: 'Gaji Bulanan (Gaji)', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Pejabat', type: 'Perbelanjaan' },
+            { item: 'Jualan Barangan', type: 'Pendapatan' },
+            { item: 'Bil Elektrik', type: 'Perbelanjaan' },
+            { item: 'Faedah Diterima dari Bank', type: 'Pendapatan' },
+            { item: 'Kos Bahan Mentah', type: 'Perbelanjaan' },
+            { item: 'Komisen Diterima', type: 'Pendapatan' },
+            { item: 'Belanja Pengangkutan', type: 'Perbelanjaan' },
+            { item: 'Dividen Pelaburan', type: 'Pendapatan' },
+            { item: 'Belian Inventori', type: 'Perbelanjaan' },
+            { item: 'Sewa Diterima', type: 'Pendapatan' },
+            { item: 'Gaji Pekerja', type: 'Perbelanjaan' },
+            { item: 'Royalti Diterima', type: 'Pendapatan' },
+            { item: 'Bil Air', type: 'Perbelanjaan' },
+            { item: 'Komisyen Jualan', type: 'Pendapatan' },
+            { item: 'Bayaran Insurans', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa', type: 'Pendapatan' },
+            { item: 'Kos Pengiklanan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Pelaburan', type: 'Pendapatan' },
+            { item: 'Kos Pembaikan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Kedai', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti', type: 'Pendapatan' },
+            { item: 'Kos Bahan Baku', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Dividen', type: 'Pendapatan' },
+            { item: 'Bayaran Gaji', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa', type: 'Pendapatan' },
+            { item: 'Kos Pengangkutan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Bank', type: 'Pendapatan' },
+            { item: 'Bayaran Bil Telefon', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisyen', type: 'Pendapatan' },
+            { item: 'Kos Sewa Pejabat', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Pelaburan Saham', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Pendapatan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Jualan Aset', type: 'Pendapatan' },
+            { item: 'Kos Penyenggaraan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Harta', type: 'Pendapatan' },
+            { item: 'Bayaran Premium Insurans', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Bunga', type: 'Pendapatan' },
+            { item: 'Kos Bahan Pembungkusan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Broker', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Kenderaan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti Buku', type: 'Pendapatan' },
+            { item: 'Kos Perkhidmatan Profesional', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Peralatan', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Harta', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Pelaburan', type: 'Pendapatan' },
+            { item: 'Kos Pengurusan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Tanah', type: 'Pendapatan' },
+            { item: 'Bayaran Premium Insurans Hayat', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Agen', type: 'Pendapatan' },
+            { item: 'Kos Bahan Mentah', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Bangunan', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Jualan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Simpanan', type: 'Pendapatan' },
+            { item: 'Kos Pengiklanan Digital', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Rujukan', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Mesin', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti Muzik', type: 'Pendapatan' },
+            { item: 'Kos Bahan Pembuatan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Perabot', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Perkhidmatan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Bon', type: 'Pendapatan' },
+            { item: 'Kos Pengangkutan Barang', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Perunding', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Stor', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti Paten', type: 'Pendapatan' },
+            { item: 'Kos Bahan Kemasan', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Kenderaan', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Eksais', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Deposito', type: 'Pendapatan' },
+            { item: 'Kos Pengiklanan Media Sosial', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Pengedar', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Pameran', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti Perisian', type: 'Pendapatan' },
+            { item: 'Kos Bahan Pembantu', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Ruang Pejabat', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Import', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Kredit', type: 'Pendapatan' },
+            { item: 'Kos Pengangkutan Penghantaran', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Broker Saham', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Peralatan Pejabat', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti Franchise', type: 'Pendapatan' },
+            { item: 'Kos Bahan Pembungkusan Khas', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Peralatan Khas', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Eksport', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Pinjaman', type: 'Pendapatan' },
+            { item: 'Kos Pengiklanan Cetak', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Komisen Agen Insurans', type: 'Pendapatan' },
+            { item: 'Bayaran Sewa Ruang Runcit', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Royalti Hak Cipta', type: 'Pendapatan' },
+            { item: 'Kos Bahan Mentah Import', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Sewa Harta Tanah', type: 'Pendapatan' },
+            { item: 'Bayaran Cukai Taksiran', type: 'Perbelanjaan' },
+            { item: 'Pendapatan Faedah Pelaburan Hartanah', type: 'Pendapatan' },
+            { item: 'Kos Pengangkutan Antarabangsa', type: 'Perbelanjaan' }
+        ];
+
+        let currentQuizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let userAnswers = [];
+        const quizQuestionsEl = document.getElementById('quiz-questions');
+        const quizScoreEl = document.getElementById('quiz-score');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const quizPrevBtn = document.getElementById('quiz-prev-btn');
+        const quizNextBtn = document.getElementById('quiz-next-btn');
+
+        function startQuiz() {
+            // Select 10 random questions from the pool
+            currentQuizQuestions = [...quizQuestions]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 10);
+            
+            currentQuizIndex = 0;
+            quizScore = 0;
+            userAnswers = new Array(10).fill(null);
+            
+            // Hide other sections and show quiz section
+            historySection.style.display = 'none';
+            quizSection.style.display = 'block';
+            
+            // Scroll to quiz section
+            quizSection.scrollIntoView({ behavior: 'smooth' });
+            
+            loadQuizQuestion();
+            updateQuizButtons();
+        }
+
+        function loadQuizQuestion() {
+            quizQuestionsEl.innerHTML = '';
+            
+            const question = currentQuizQuestions[currentQuizIndex];
+            
+            const questionEl = document.createElement('div');
+            questionEl.classList.add('quiz-question');
+            questionEl.innerHTML = `
+                <h3>Soalan ${currentQuizIndex + 1}/10</h3>
+                <p>${question.item}</p>
+                <div class="quiz-options">
+                    <div class="quiz-option ${userAnswers[currentQuizIndex] === 'Pendapatan' ? 'selected' : ''}" data-answer="Pendapatan">Pendapatan</div>
+                    <div class="quiz-option ${userAnswers[currentQuizIndex] === 'Perbelanjaan' ? 'selected' : ''}" data-answer="Perbelanjaan">Perbelanjaan</div>
+                </div>
+                <div id="quiz-feedback-${currentQuizIndex}" class="quiz-feedback"></div>
+            `;
+            
+            // Add event listeners to options
+            const options = questionEl.querySelectorAll('.quiz-option');
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    // Remove selected class from all options
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    // Add selected class to clicked option
+                    option.classList.add('selected');
+                    // Save user's answer
+                    userAnswers[currentQuizIndex] = option.dataset.answer;
+                    
+                    // Check answer and provide feedback
+                    checkAnswer(option.dataset.answer, question.type, currentQuizIndex);
+                });
+            });
+            
+            quizQuestionsEl.appendChild(questionEl);
+            updateQuizScore();
+        }
+
+        function checkAnswer(userAnswer, correctAnswer, questionIndex) {
+            const feedbackEl = document.getElementById(`quiz-feedback-${questionIndex}`);
+            const options = document.querySelectorAll(`#quiz-feedback-${questionIndex}`).closest('.quiz-question').querySelectorAll('.quiz-option');
+            
+            // Remove any existing feedback classes
+            feedbackEl.classList.remove('correct-feedback', 'incorrect-feedback');
+            
+            if (userAnswer === correctAnswer) {
+                // Correct answer
+                feedbackEl.textContent = 'Betul! Jawapan anda tepat.';
+                feedbackEl.classList.add('correct-feedback');
+                
+                // Highlight correct option in green
+                options.forEach(opt => {
+                    if (opt.dataset.answer === correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            } else {
+                // Incorrect answer
+                feedbackEl.textContent = `Salah. Jawapan yang betul adalah ${correctAnswer}.`;
+                feedbackEl.classList.add('incorrect-feedback');
+                
+                // Highlight correct option in green and incorrect in red
+                options.forEach(opt => {
+                    if (opt.dataset.answer === correctAnswer) {
+                        opt.classList.add('correct');
+                    } else if (opt.dataset.answer === userAnswer) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+            }
+            
+            updateQuizScore();
+        }
+
+        function updateQuizScore() {
+            quizScore = userAnswers.reduce((score, answer, index) => {
+                if (answer === currentQuizQuestions[index].type) {
+                    return score + 1;
+                }
+                return score;
+            }, 0);
+            
+            quizScoreEl.textContent = `Skor: ${quizScore}/10`;
+        }
+
+        function updateQuizButtons() {
+            quizPrevBtn.disabled = currentQuizIndex === 0;
+            quizNextBtn.textContent = currentQuizIndex === 9 ? 'Selesai' : 'Soalan Seterus';
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < 9) {
+                currentQuizIndex++;
+                loadQuizQuestion();
+                updateQuizButtons();
+            } else {
+                // Quiz finished - save to history
+                saveQuizHistory();
+                alert(`Kuiz Tamat! Skor akhir anda: ${quizScore} daripada 10.`);
+                quizSection.style.display = 'none';
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuizIndex > 0) {
+                currentQuizIndex--;
+                loadQuizQuestion();
+                updateQuizButtons();
+            }
+        }
+
+        // --- History Functions ---
+
+        function saveQuizHistory() {
+            const historyEntry = {
+                date: new Date().toLocaleString('ms-MY'),
+                score: quizScore,
+                totalQuestions: 10,
+                questions: currentQuizQuestions.map((q, i) => ({
+                    question: q.item,
+                    userAnswer: userAnswers[i],
+                    correctAnswer: q.type,
+                    isCorrect: userAnswers[i] === q.type
+                }))
+            };
+            
+            gameState.quizHistory.unshift(historyEntry);
+            updateDisplay(); // Save to localStorage
+        }
+
+        function viewHistory() {
+            // Hide quiz section and show history section
+            quizSection.style.display = 'none';
+            historySection.style.display = 'block';
+            
+            // Scroll to history section
+            historySection.scrollIntoView({ behavior: 'smooth' });
+            
+            loadHistory();
+        }
+
+        function loadHistory() {
+            historyContainer.innerHTML = '';
+            
+            if (gameState.quizHistory.length === 0) {
+                historyContainer.innerHTML = '<div class="no-history">Tiada sejarah permainan lagi.</div>';
+                return;
+            }
+            
+            gameState.quizHistory.forEach((entry, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.classList.add('history-item');
+                
+                let questionsHtml = '';
+                entry.questions.forEach((q, i) => {
+                    const statusClass = q.isCorrect ? 'history-correct' : 'history-incorrect';
+                    const statusIcon = q.isCorrect ? '✓' : '✗';
+                    questionsHtml += `
+                        <div class="history-question">
+                            <span class="${statusClass}">${statusIcon}</span> ${q.question} - Anda: ${q.userAnswer || 'Tiada jawapan'}
+                        </div>
+                    `;
+                });
+                
+                historyItem.innerHTML = `
+                    <div class="history-date">${entry.date}</div>
+                    <div class="history-score">Skor: ${entry.score}/${entry.totalQuestions}</div>
+                    <div class="history-questions">
+                        ${questionsHtml}
+                    </div>
+                `;
+                
+                historyContainer.appendChild(historyItem);
+            });
+        }
+
+        // --- Event Listeners Setup ---
+
+        function setupEventListeners() {
+            // Income Modal
+            document.getElementById('add-income-btn').addEventListener('click', () => {
+                incomeDescriptionEl.value = '';
+                incomeAmountEl.value = '';
+                incomeModal.style.display = 'flex';
+            });
+
+            document.getElementById('close-income-modal-btn').addEventListener('click', () => {
+                incomeModal.style.display = 'none';
+            });
+
+            document.getElementById('save-income-btn').addEventListener('click', () => {
+                const amount = parseFloat(incomeAmountEl.value);
+                const description = incomeDescriptionEl.value.trim();
+                const category = incomeCategoryEl.value;
+                
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Sila masukkan jumlah pendapatan yang sah!');
+                    return;
+                }
+                
+                if (description === '') {
+                    alert('Sila masukkan penerangan pendapatan!');
+                    return;
+                }
+                
+                addIncome(amount, description, category);
+                incomeModal.style.display = 'none';
+            });
+
+            // Expense Modal
+            document.getElementById('add-expense-btn').addEventListener('click', () => {
+                expenseDescriptionEl.value = '';
+                expenseAmountEl.value = '';
+                expenseModal.style.display = 'flex';
+            });
+
+            document.getElementById('close-expense-modal-btn').addEventListener('click', () => {
+                expenseModal.style.display = 'none';
+            });
+
+            document.getElementById('save-expense-btn').addEventListener('click', () => {
+                const amount = parseFloat(expenseAmountEl.value);
+                const description = expenseDescriptionEl.value.trim();
+                const category = expenseCategoryEl.value;
+                
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Sila masukkan jumlah perbelanjaan yang sah!');
+                    return;
+                }
+                
+                if (description === '') {
+                    alert('Sila masukkan penerangan perbelanjaan!');
+                    return;
+                }
+                
+                if (amount > gameState.balance) {
+                    alert('Jumlah perbelanjaan tidak boleh melebihi baki semasa!');
+                    return;
+                }
+                
+                addExpense(amount, description, category);
+                expenseModal.style.display = 'none';
+            });
+            
+            // Report Modal
+            document.getElementById('generate-report-btn').addEventListener('click', generateReport);
+
+            const closeReportBtn = document.getElementById('close-report-btn');
+            closeReportBtn.addEventListener('click', () => {
+                reportModal.style.display = 'none';
+            });
+
+            // Quiz buttons
+            startQuizBtn.addEventListener('click', startQuiz);
+            quizNextBtn.addEventListener('click', nextQuestion);
+            quizPrevBtn.addEventListener('click', prevQuestion);
+
+            // History button
+            document.getElementById('view-history-btn').addEventListener('click', viewHistory);
+
+            // Click outside modal to close
+            window.addEventListener('click', (e) => {
+                if (e.target === incomeModal) {
+                    incomeModal.style.display = 'none';
+                }
+                if (e.target === expenseModal) {
+                    expenseModal.style.display = 'none';
+                }
+                if (e.target === reportModal) {
+                    reportModal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
